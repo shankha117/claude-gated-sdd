@@ -8,16 +8,15 @@ Always active.
 - Cyclomatic complexity must stay low. Prefer early returns over deep nesting.
 
 ## Python Specific
+- Follow PEP8 as the baseline. Enforce with Ruff or Flake8 (E/W rules); stricter is better.
 - Black formatter must pass with zero changes before any commit.
 - Pylint score must be 10.00/10 before any commit.
 - Pydocstyle must pass. Every public function and class needs a docstring.
 - Type hints required on all function signatures.
 - No bare except clauses. Always catch specific exceptions.
+- Every line of logic must have a comment explaining what it does and why.
+  Use an inline comment or a single line above. No uncommented logic.
 
-## JavaScript / TypeScript Specific
-- ESLint must pass with zero errors before any commit.
-- No any types in TypeScript without explicit justification.
-- Prefer const over let. Never use var.
 
 ## Universal
 - Run the linter before claiming implementation is complete.
