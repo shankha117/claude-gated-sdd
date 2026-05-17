@@ -1,0 +1,8 @@
+# Claude local settings — machine-specific paths, never commit
+.claude/settings.local.json
+
+# Session artifacts — ephemeral, per-session, not part of the pipeline itself
+docs/session/*
+
+# OS
+.DS_Store
