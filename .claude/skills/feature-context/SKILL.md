@@ -1,54 +1,83 @@
 ---
 name: feature-context
-description: Loads prior work context when running inside an epic. Scans the 
-  epic folder for completed stories, extracts key decisions and open questions, 
-  and produces a prior work summary. Invoked automatically by /sdd in EPIC MODE 
-  before brainstorming. Prevents amnesia across multi-story epics.
+description: Loads prior story context before a brainstorm session. Reads all
+  completed story folders under docs/superpowers/project/stories/, extracts
+  key decisions, patterns, and open questions, and produces a prior work summary
+  in memory. Called by /sdd-project story loop and /sdd PROJECT MODE before
+  brainstorming. Prevents session amnesia across multi-story projects.
 ---
 
 # Feature Context Protocol
 
-## Phase 1 — Locate Epic Folder
-Read the epic name and story name passed by the /sdd command.
-Navigate to: docs/superpowers/epics/{epic-name}/
+## Phase 1 — Locate Project Folder
 
-If this folder does not exist:
-  Report: "Epic folder not found for '{epic-name}'. 
-  Check the epic name or run /new-project to initialize."
-  Stop and return to /sdd.
+Read the current story-name from the caller.
+Navigate to: `docs/superpowers/project/`
 
-## Phase 2 — Load Epic Brief
-Read: docs/superpowers/epics/{epic-name}/epic-brief.md
+If `docs/superpowers/project/` does not exist:
+  Report: "No project folder found at docs/superpowers/project/.
+  This skill requires a project initialised with /sdd-project."
+  Stop and return to the caller.
+
+## Phase 2 — Load Project Brief
+
+Read `docs/superpowers/project/project-brief.md`.
 Extract:
-  - Epic goal (one sentence)
+  - Project name
   - Total story count
-  - Completion status of each story
+  - Status of each story (not started / in progress / complete / skipped)
 
-Read: docs/superpowers/epics/{epic-name}/dependency-graph.md
+Read `docs/superpowers/project/dependency-graph.md`.
 Extract:
   - Which stories are prerequisites for the current story
-  - Which stories depend on the current story completing
+  - Which stories the current story feeds into
 
 ## Phase 3 — Scan Completed Stories
-For each story folder in docs/superpowers/epics/{epic-name}/stories/:
-  If the story folder is not the current story:
-    Read the story-brief.md (first 30 lines only — token efficient)
-    Read the most recent spec file header (first 20 lines only)
-    Read the most recent plan file header (first 15 lines only)
+
+For every subdirectory in `docs/superpowers/project/stories/`:
+
+  Skip if: the subdirectory name matches the current story-name.
+  Skip if: story status in project-brief.md is "not started" or "skipped".
+
+  For each story with status "complete":
+    Read `story-brief.md` (first 30 lines only — token efficient)
+    Read the most recent file in `specs/` (first 20 lines only)
+    Read the most recent file in `plans/` (first 15 lines only)
+
     Extract:
-      - What was built
-      - Key technical decisions made
-      - Patterns introduced
-      - Anything explicitly marked as TODO or open question
+      - What was built (from story-brief.md "What to Build" section)
+      - Key technical decisions made (from spec and plan headers)
+      - Patterns introduced (file names, class names, conventions)
+      - Anything marked as TODO, open question, or follow-up
 
 ## Phase 4 — Produce Prior Work Summary
-Write a structured summary in memory (do not write to disk):
+
+Compose a structured summary in memory. Do NOT write this to disk.
+
+If no stories have status "complete" (this is the foundation story):
 
 ```
 PRIOR WORK SUMMARY
-Epic: {epic-name}
+Project: {project-name}
 Current story: {story-name}
-Stories completed: [N of total]
+Stories completed: 0 of {M}
+
+No completed stories yet. This is the foundation story.
+
+Constraints for current story:
+  - Patterns chosen here carry forward to all subsequent stories.
+  - Establish the base project structure, naming conventions, and
+    module layout that the rest of the project will follow.
+  - Refer to .claude/architecture.md for the approved tech stack.
+```
+
+If one or more stories are complete:
+
+```
+PRIOR WORK SUMMARY
+Project: {project-name}
+Current story: {story-name}
+Stories completed: {N} of {M}
 
 Completed stories:
   ✓ {story-name}: [one sentence — what was built]
@@ -57,23 +86,26 @@ Completed stories:
   · {story-name}: [not started]
 
 Key decisions already made:
-  - [decision]: [where it was made, which story]
-  - [decision]: [where it was made, which story]
+  - [decision]: [story where it was made]
+  - [decision]: [story where it was made]
 
 Patterns already established:
-  - [pattern]: [file where it lives]
+  - [pattern or convention]: [file or story where it lives]
 
 Prerequisites for current story:
-  - [story]: [what it provides that current story needs]
+  - [story-name]: [what it provides that this story needs]
 
 Open questions carried forward:
-  - [question from prior story]
+  - [question from a prior story, if any]
 
 Constraints for current story:
-  - [anything the current story must not break or must conform to]
+  - [must not break X]
+  - [must conform to pattern Y established in story Z]
 ```
 
-## Phase 5 — Return to Pipeline
-Pass the prior work summary back to the /sdd command as context.
-The /sdd command will present it to the user for confirmation before brainstorming.
-Do not invoke brainstorming directly — that is the /sdd command's job.
+## Phase 5 — Return to Caller
+
+Pass the prior work summary back to the caller.
+
+Do NOT invoke brainstorming or any other skill.
+Brainstorming is the caller's responsibility.

@@ -35,11 +35,14 @@ Last updated:   (run /analyze-codebase to populate)
 <!-- STACK-END -->
 
 ## Available Commands
-/sdd <task>         → full SDD pipeline (feature or bug)
+/sdd-project <spec> → full project pipeline (tech stack → architecture → stories → SDD loop)
+/sdd <task>         → feature or fix pipeline (PROJECT / STANDALONE mode auto-detected)
 /sdd-bugfix <task>  → shortened pipeline, skips brainstorm and regression-scan
 /analyze-codebase   → scan codebase, populate architecture.md and Stack section
 
 ## Available Skills
+/tech-stack-selector   → select and score tech stack from spec
+/story-planner         → break project into ordered stories
 /requirements-intake   → clarify and confirm task brief
 /regression-scan       → map what the approved spec could break
 /smart-dispatch        → build agent dispatch table from approved plan
@@ -60,10 +63,10 @@ docs/session/risk-map.md        ← written by /regression-scan
 docs/session/dispatch-table.md  ← written by /smart-dispatch
 
 Spec and plan artifacts:
-docs/superpowers/{feature-name}/specs/
-docs/superpowers/{feature-name}/plans/
-docs/superpowers/bugfixes/specs/
-docs/superpowers/bugfixes/plans/
+docs/superpowers/project/stories/{story-name}/specs/   ← PROJECT MODE
+docs/superpowers/project/stories/{story-name}/plans/   ← PROJECT MODE
+docs/superpowers/{feature-name}/specs/                 ← STANDALONE MODE
+docs/superpowers/{feature-name}/plans/                 ← STANDALONE MODE
 
 ## Verification Contract
 Every task ends with evidence, not assertion.
