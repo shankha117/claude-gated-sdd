@@ -3,6 +3,8 @@
 
 # Session artifacts — ephemeral, per-session, not part of the pipeline itself
 docs/session/*
+docs/superpowers/plans/*
+docs/superpowers/specs/*
 
 # OS
 .DS_Store
